@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>Toto 💖</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;700&display=swap" rel="stylesheet">
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background-color: #000; font-family: 'Cairo', sans-serif; }
+        canvas { display: block; position: absolute; top: 0; left: 0; }
+        
+        #bg-images-container {
+            position: absolute;
+            width: 100%; height: 100%;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .space-img {
+            position: absolute;
+            width: 100%; height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 3s ease-in-out;
+            transform: scale(1.2);
+            filter: brightness(0.4) contrast(1.1);
+        }
+
+        .zoom-out {
+            opacity: 0.4;
+            animation: zoomOutEffect 15s linear forwards;
+        }
+
+        @keyframes zoomOutEffect {
+            to { transform: scale(1); }
+        }
+
+        /* تنسيق صندوق الرسالة والموسيقى */
+        #message-box {
+            position: absolute;
+            top: 50%; left: 50%; 
+            transform: translate(-50%, -50%) scale(0.9);
+            width: 85%; max-width: 500px; padding: 30px;
+            background: rgba(20, 0, 0, 0.2); 
+            backdrop-filter: blur(25px) saturate(180%);
+            -webkit-backdrop-filter: blur(25px) saturate(180%);
+            border-radius: 30px;
+            border: 1px solid rgba(139, 0, 0, 0.3); 
+            color: white; text-align: center;
+            opacity: 0; transition: all 4s ease;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* تنسيق مشغل الموسيقى */
+        .music-player {
+            margin-top: 20px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            display: inline-block;
+            width: 90%;
+        }
+
+        audio {
+            width: 100%;
+            height: 35px;
+            filter: invert(100%) opacity(0.7); /* لجعل لون المشغل فاتحاً يناسب التصميم */
+        }
+
+        .show { opacity: 1 !important; transform: translate(-50%, -50%) scale(1) !important; pointer-events: auto !important; }
+        
+        h1 { 
+            font-size: 2.2em; margin: 0; 
+            background: linear-gradient(to bottom, #fff, #8b0000); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+        }
+        
+        p { font-size: 1.1em; color: rgba(255,255,255,0.9); line-height: 1.6; font-weight: 300; }
+        .poem-highlight { color: #ff4d4d; font-weight: 700; display: block; margin: 10px 0; }
+    </style>
+</head>
+<body>
+
+    <div id="bg-images-container"></div>
+
+    <canvas id="skyCanvas"></canvas>
+    <canvas id="heartCanvas"></canvas>
+
+    <div id="message-box">
+        <h1>إلى زوجتي Toto</h1>
+        <p>
+            بحبك اوي اوي اوي يعيوني وحقق عليا لو زعلتك في يوم او خليتك تدايقي من شي انا ما اقصدو.. ممممممح 💋
+            <span class="poem-highlight">
+                يقولون إنَّ للروحِ مسكناً في الجسد، لكن روحي اختارت أن تسكنكِ أنتِ.. فأصبحتُ أرى بكِ ما لا يراهُ الآخرون، وأشعرُ معكِ أنني لستُ وحيداً حتى في صمتي، يا مؤنستي التي لا تغيب، وإن غابت الأجساد.
+            </span>
+            وبسس بحبككك ي اغلي م عنديي كل عام وانتي حياتي وقرة عيني و جوزتيي و ام اطفالي بموت فيكييي ❤️
+        </p>
+
+        <div class="music-player">
+            <p style="font-size: 0.9em; margin-bottom: 5px;">شغلي قبر القرأه 🎵</p>
+            <audio controls>
+                <source src="https://files.catbox.moe/zxtvys.mp4" type="audio/mpeg">
+                متصفحك لا يدعم مشغل الأغاني.
+            </audio>
+        </div>
+    </div>
+
+    <script>
+        // --- ضع روابط صورك هنا ---
+        const imageUrls = [
+            'photo1.jpg',
+            'photo2.jpg'
+        ];
+
+        const hCanvas = document.getElementById('heartCanvas');
+        const hCtx = hCanvas.getContext('2d');
+        const sCanvas = document.getElementById('skyCanvas');
+        const sCtx = sCanvas.getContext('2d');
+        const imgContainer = document.getElementById('bg-images-container');
+
+        let width, height, stars = [];
+        let state = 'drawing'; 
+        let progress = 0;
+        let currentImgIndex = 0;
+
+        function init() {
+            width = hCanvas.width = sCanvas.width = window.innerWidth;
+            height = hCanvas.height = sCanvas.height = window.innerHeight;
+            stars = [];
+            for (let i = 0; i < 400; i++) {
+                stars.push({ x: Math.random()*width-width/2, y: Math.random()*height-height/2, z: Math.random()*width, s: Math.random()*2 });
+            }
+        }
+
+        function nextImage() {
+            if(imageUrls.length === 0 || imageUrls[0].includes('photo')) return;
+            const img = document.createElement('img');
+            img.src = imageUrls[currentImgIndex];
+            img.className = 'space-img zoom-out';
+            imgContainer.innerHTML = ''; 
+            imgContainer.appendChild(img);
+            setTimeout(() => { img.style.opacity = "0.4"; }, 100);
+            currentImgIndex = (currentImgIndex + 1) % imageUrls.length;
+            setTimeout(nextImage, 15000); 
+        }
+
+        function getHeartPoint(t, scaleFactor = 1) {
+            let s = (Math.min(width, height) / 40) * scaleFactor;
+            let x = 16 * Math.pow(Math.sin(t), 3);
+            let y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+            return { x: x * s, y: y * s };
+        }
+
+        function drawStars() {
+            sCtx.fillStyle = 'rgba(0, 3, 8, 0.6)';
+            sCtx.fillRect(0, 0, width, height);
+            sCtx.save();
+            sCtx.translate(width/2, height/2);
+            stars.forEach(s => {
+                s.z -= 0.5;
+                if (s.z <= 0) s.z = width;
+                let sx = s.x * (width/s.z);
+                let sy = s.y * (width/s.z);
+                sCtx.fillStyle = `rgba(255, 255, 255, ${1 - s.z/width})`;
+                sCtx.beginPath();
+                sCtx.arc(sx, sy, s.s * (width/s.z) * 0.4, 0, Math.PI * 2);
+                sCtx.fill();
+            });
+            sCtx.restore();
+        }
+
+        function drawHeart() {
+            hCtx.clearRect(0, 0, width, height);
+            hCtx.save();
+            hCtx.translate(width/2, height/2);
+            for (let i = 0; i < 80; i++) {
+                let t = (i / 80) * Math.PI * 2;
+                let point = getHeartPoint(t);
+                let offsetX = (state === 'splitting') ? (point.x > 0 ? width : -width) * progress : 0;
+                hCtx.beginPath();
+                hCtx.moveTo(0, 0);
+                hCtx.lineTo(point.x + offsetX, point.y);
+                
+                hCtx.strokeStyle = `rgba(139, 0, 0, ${state === 'splitting' ? 1 - progress : 0.8})`; 
+                hCtx.lineWidth = 2.5;
+                hCtx.shadowBlur = 20;
+                hCtx.shadowColor = "#8b0000"; 
+                
+                hCtx.stroke();
+            }
+            if (state === 'splitting') {
+                progress += 0.006; 
+                hCtx.font = `bold ${Math.min(width/14, 50)}px Arial`;
+                hCtx.textAlign = 'center';
+                hCtx.fillStyle = `rgba(255, 255, 255, ${progress})`;
+                hCtx.shadowBlur = 15;
+                hCtx.shadowColor = "#fff";
+                hCtx.fillText('I love you Toto', 0, 0);
+                if (progress >= 1) {
+                    state = 'final';
+                    document.getElementById('message-box').classList.add('show');
+                }
+            }
+            hCtx.restore();
+        }
+
+        function animate() {
+            drawStars();
+            if (state !== 'final') drawHeart();
+            requestAnimationFrame(animate);
+        }
+
+        setTimeout(() => { state = 'splitting'; }, 4000);
+        window.addEventListener('resize', init);
+        init();
+        animate();
+        nextImage();
+    </script>
+</body>
+</html>
